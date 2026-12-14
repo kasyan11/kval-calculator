@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Калькулятор для агенции недвижимости</title>
+</head>
+<body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: money tool for real estate agency owners, Dubai and Europe
+   IDEA a residential tower at dusk: every window is one lead from ads
+   PICTURE the tower drawn large; green windows = viewings and deals, red = buyers you lost, dark = burned leads
+   COLOUR dusk ink #0f1b26 hero, white body; red #e5484d for losses, green #22a06b for gains, warm window light
+   TYPE Manrope 800 + Inter
+   LAYOUT laptop: title across, inputs left, number + tower right; phone: title, number, tower, inputs, sticky loss bar */
+:root{color-scheme:light dark;--ink0:#0f1b26;--ink1:#172735;--ink2:#22374a;--edge:#2f4a61;--soft:#b9c8d4;--red:#e5484d;--redbg:#ffe5e5;--green:#22a06b;--green2:#7fdcae;--greenbg:#dff6ea;--gold:#f3c26b;--bg:light-dark(#ffffff,#0b141c);--ink:light-dark(#111c25,#e8eef3);--mute:light-dark(#566572,#9fb0bd);--line:light-dark(#e3e9ee,#22323f);--card:light-dark(#f4f7f9,#13202b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--ink0);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px))}
+h1{font:800 clamp(30px,4.2vw,50px)/1.06 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px;max-width:20ch}
+h2{font:800 clamp(24px,3vw,34px)/1.12 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 16px;max-width:30ch}
+.lead{color:var(--soft);max-width:62ch;margin:0 0 26px;font-size:17px}
+.ul{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:.12em;text-underline-offset:.14em;text-decoration-skip-ink:none}
+.hl{background:var(--red);color:#fff;padding:0 .18em;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.proof h2{max-width:24ch}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:8px;max-width:1040px}
+.side{margin:0;border-radius:14px;padding:clamp(12px,1.6vw,18px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start;align-items:start}
+.side h3,.side .pct,.side p{grid-column:1/-1}
+.side p{order:9}
+.side.before{background:light-dark(#fff1f1,#2a1416);border:2px solid var(--red)}
+.side.after{background:light-dark(#ecf9f2,#10251b);border:2px solid var(--green)}
+.side h3{font:800 clamp(16px,1.6vw,19px)/1.2 Manrope,sans-serif;margin:0}
+.side img{width:100%;height:auto;border-radius:8px;display:block;border:1px solid var(--line)}
+.side p{margin:0;font-size:13px;color:var(--mute)}
+.pct{font:800 clamp(30px,3.4vw,40px)/1 Manrope,sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.before .pct{color:var(--red)}.after .pct{color:var(--green)}
+.pct small{font:600 14px Inter,sans-serif;letter-spacing:0;color:var(--ink);margin-left:8px;white-space:normal}
+.cab{margin-top:clamp(16px,2vw,24px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(12px,2vw,24px);align-items:center;max-width:1040px}
+.cab h3{font:800 clamp(16px,1.6vw,19px)/1.2 Manrope,sans-serif;margin:0 0 6px}
+.cab p{margin:0;color:var(--mute);font-size:14px}
+.cab img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.back{margin-top:clamp(24px,3vw,36px);width:100%;max-width:480px;border-radius:14px;min-height:62px;gap:14px;justify-content:space-between;padding:0 22px;background:var(--ink0);border:1px solid var(--edge);cursor:pointer;text-align:left}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 18px}
+.topbar:has(#bk[hidden]):has(#giftTop[hidden]){display:none}
+.topbar .bk{margin:0}
+.bk{display:none!important}
+.gift{margin-left:0}
+.gift{margin-left:0;display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#2a1c00;font:700 14px/1.25 Inter,sans-serif;padding:8px 12px;border-radius:10px}
+.gift svg,.giftbig svg{width:20px;height:20px;flex:none}
+.giftbig{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#2a1c00;border-radius:12px;padding:8px 14px;max-width:560px;margin:0 0 8px}
+.giftbig svg{width:22px;height:22px}
+@media(max-width:480px){.glong{display:none}}
+.giftbig b{display:block;font:800 15px/1.3 Manrope,sans-serif}
+.giftbig span{display:block;font-size:15px;line-height:1.4}
+.bk{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin:0 0 18px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.bk:hover{background:var(--ink1)}
+.bk.dark{color:var(--ink);border-color:var(--line)}
+.bk.dark:hover{background:var(--card)}
+.send.back{background:var(--ink0)}
+.send.back:hover{background:var(--ink1)}
+.hero.full{min-height:100svh}
+.back .ul{text-decoration-thickness:3px;text-underline-offset:5px}
+.back .arr{font-size:22px;line-height:1;transition:transform .2s}
+.back:hover .arr{transform:translateX(4px)}
+@media(max-width:760px){.ba,.cab{grid-template-columns:minmax(0,1fr)}}
+.proof h2{font-size:clamp(22px,2.6vw,28px)}
+section.proof{margin:0;font-size:16px;color:var(--ink)}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr)}.side p{order:0}}
+.bad{background:var(--red);color:#fff;padding:1px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+.good{background:var(--green);color:#fff;padding:1px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+.ask{font:700 20px Manrope,sans-serif;margin:0 0 14px}
+.mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px}
+.mk button{text-align:left;cursor:pointer;background:var(--ink1);border:2px solid var(--edge);border-radius:16px;padding:22px;color:#fff;font:400 15px/1.45 Inter,sans-serif;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.mk button:hover,.mk button:focus-visible{border-color:var(--gold);outline:none}
+.mk b{font:800 clamp(26px,3vw,34px)/1 Manrope,sans-serif;letter-spacing:-.02em}
+.mk span{color:var(--soft)}
+.chip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;color:var(--soft);font-size:15px}
+.chip button{font:600 14px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--edge);background:transparent;color:#fff;cursor:pointer}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start}
+.ctrl{display:grid;gap:20px;background:var(--ink1);border:1px solid var(--edge);border-radius:16px;padding:22px}
+.row label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:500;font-size:15px}
+.row output{font:800 18px Manrope,sans-serif;white-space:nowrap;color:var(--gold)}
+.row small{display:block;color:var(--soft);font-size:13px}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--gold);margin-top:-10px;border:4px solid var(--ink1)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--edge)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold);border:4px solid var(--ink1)}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.big{font:800 clamp(46px,7vw,84px)/1 Manrope,sans-serif;letter-spacing:-.03em;color:var(--red);white-space:nowrap}
+.cap{color:#dbe5ec;margin:10px 0 6px;max-width:48ch;font-size:17px}
+.bench{color:var(--soft);margin:0 0 16px;font-size:15px}
+.bigrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px}
+.yr{display:grid;background:var(--red);color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;line-height:1.2;margin-bottom:6px}
+.yr b{font:800 clamp(22px,2.6vw,30px)/1.1 Manrope,sans-serif;white-space:nowrap}
+.probs{list-style:none;margin:4px 0 18px;padding:0;display:grid;gap:10px}
+.probs li{background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);border-radius:12px;padding:10px 14px;color:#ffd3d4;font-size:15px}
+.probs b{display:block;color:#ff8a8d;font-size:13px;letter-spacing:.01em;margin-bottom:2px}
+.split{display:grid;gap:4px;margin:0 0 16px;font-size:15px;color:#dbe5ec}
+.split div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--edge);padding:6px 0}
+.split b{color:#ff8a8d;white-space:nowrap}
+.fig{position:relative;min-height:360px;background:linear-gradient(#1a3044,#0f1b26 85%);border-radius:16px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.w-deal{fill:var(--green)}.w-view{fill:var(--green2)}.w-miss{fill:var(--red)}.w-burn{fill:#2a3d4f}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:14px;font-size:14px;color:#dbe5ec}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{flex:none;width:14px;height:14px;border-radius:3px}
+.key b{font-weight:600}
+.scale{color:var(--soft);font-size:13px;margin-top:8px}
+.mbar{display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:860px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:13px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-weight:600;font-size:14px;white-space:normal;vertical-align:bottom}
+th.r{color:var(--red)}th.g{color:var(--green)}
+td.r{color:var(--red);font-weight:600}
+td.g{color:var(--green);font-weight:700}
+td.d{font-weight:700}
+.sum{color:var(--mute);margin:14px 0 0;max-width:72ch;font-size:14px}
+.offer{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3vw,48px);align-items:start}
+.gets{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.gets li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;background:var(--card);border-radius:14px;padding:16px}
+.gets .n{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;font:800 16px Manrope,sans-serif;display:grid;place-items:center}
+.gets b{display:block;margin-bottom:2px}
+.gets p{margin:0;color:var(--mute);font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.pill{font-size:14px;font-weight:600;padding:5px 12px;border-radius:16px;background:var(--greenbg);color:#0f6b45}
+.proof{margin:18px 0 0;font-size:15px;color:var(--mute)}
+.form{display:grid;gap:14px;background:var(--card);border:2px solid var(--green);border-radius:18px;padding:clamp(18px,2.5vw,28px)}
+.form h3{font:800 22px/1.2 Manrope,sans-serif;margin:0}
+.form label{font-weight:500;font-size:15px;display:grid;gap:6px}
+.form input{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;border-radius:10px;border:1px solid light-dark(#b9c6d0,#36495a);background:light-dark(#fff,#0b141c);color:var(--ink)}
+.form input:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.msg{display:flex;flex-wrap:wrap;gap:8px}
+.msg button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--green);background:transparent;color:var(--ink);cursor:pointer}
+.msg button[aria-pressed=true]{background:var(--green);color:#fff}
+.send{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:0 22px;border-radius:28px;background:var(--green);color:#fff;font:700 17px Inter,sans-serif;text-decoration:none}
+.send:hover{background:#1b8a5a}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.err{color:var(--red);font-size:14px;margin:0;font-weight:600}
+.thx{max-width:820px}
+.thx .big{color:var(--green);font-size:clamp(34px,5vw,56px);white-space:normal}
+.tg{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:29px;background:#229ed9;color:#fff;font:700 17px Inter,sans-serif;text-decoration:none;padding:0 26px;margin-top:8px;max-width:440px}
+.tg:hover{background:#1b87ba}
+.tglist{margin:14px 0 0;padding-left:20px;color:var(--mute)}
+.tglist li{margin-bottom:6px}
+.again{font-size:14px;color:var(--mute);margin-top:10px}
+.again a{color:var(--green)}
+.quiz{max-width:760px}
+.prog{height:6px;background:var(--ink2);border-radius:3px;margin:0 0 10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.qn{color:var(--soft);font-size:14px;margin:0 0 6px}
+.qt{font:800 clamp(24px,3.4vw,36px)/1.15 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.qs{color:var(--soft);margin:0 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{text-align:left;cursor:pointer;min-height:64px;padding:14px 18px;border-radius:14px;border:2px solid var(--edge);background:var(--ink1);color:#fff;font:600 17px Inter,sans-serif}
+.opts button:hover,.opts button:focus-visible{border-color:var(--gold);outline:none}
+.solo #result{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}#result{order:-1}.offer{grid-template-columns:minmax(0,1fr)}.solo #result{grid-template-columns:minmax(0,1fr)}
+.mbar{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;justify-content:space-between;gap:12px;background:var(--red);color:#fff;font-weight:600;padding:10px 14px;border-radius:12px;margin-bottom:14px}}
+@media(max-width:600px){.mk,.opts{grid-template-columns:minmax(0,1fr)}.mk button{min-height:0}.fig{min-height:300px}.key{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:9px 4px}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+
+<div id="app" data-mode="step">
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div class="topbar"><button type="button" class="bk" id="bk" hidden>← Назад</button><span class="gift" id="giftTop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 7h20v4H2zM12 7v14M12 7c-2-4-6-4-6-1.5S9 7 12 7c3 0 6-.5 6-1.5S14 3 12 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Бесплатный аудит в конце</span></div>
+    <div id="intro">
+      <h1>Сколько комиссий ваше агентство недвижимости <span class="ul">теряет</span> каждый месяц</h1>
+      <p class="lead">Калькулятор для агентств недвижимости в ОАЭ и Европе. 6 вопросов, 1 минута: вы увидите, сколько покупателей из вашей рекламы <span class="bad">так и не доезжают на просмотр</span> и сколько комиссий вы на этом теряете.</p>
+      <div class="giftbig" id="giftHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 7h20v4H2zM12 7v14M12 7c-2-4-6-4-6-1.5S9 7 12 7c3 0 6-.5 6-1.5S14 3 12 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><div><b>Подарок за прохождение — бесплатный аудит</b></div></div>
+      <div id="pick" hidden>
+        <p class="ask">Где работает ваше агентство?</p>
+        <div class="mk">
+          <button type="button" data-m="dubai"><b>ОАЭ</b><span>Дубай, Абу-Даби, Шарджа, Аджман, Рас-эль-Хайма и другие эмираты</span></button>
+          <button type="button" data-m="europe"><b>Европа</b><span>Испания, Португалия, Болгария, Польша и другие страны</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz" class="quiz" hidden>
+      <div class="prog"><i id="bar"></i></div>
+      <p class="qn" id="qn"></p>
+      <h2 class="qt" id="qt"></h2>
+      <p class="qs" id="qs"></p>
+      <div class="opts" id="opts"></div>
+    </div>
+
+    <div id="calcwrap" hidden>
+      <div class="chip" id="chip"><span id="mname"></span><button type="button" id="change">Сменить рынок</button></div>
+      <div class="calc" id="calc">
+        <div class="ctrl" id="inputs">
+          <div class="row"><label for="leads">Сколько заявок с рекламы в месяц <output id="o-leads"></output></label><input type="range" id="leads" min="10" max="500" step="5" value="120"></div>
+          <div class="row"><label for="vr">Сколько из них доезжают на просмотр <output id="o-vr"></output></label><input type="range" id="vr" min="1" max="60" step="1" value="10"><small id="s-vr"></small></div>
+          <div class="row"><label for="dr">Сколько просмотров заканчиваются сделкой <output id="o-dr"></output></label><input type="range" id="dr" min="1" max="40" step="1" value="10"><small id="s-dr"></small></div>
+          <div class="row"><label for="com">Средняя комиссия агентства со сделки <output id="o-com"></output></label><input type="range" id="com" min="1000" max="30000" step="500" value="6500"></div>
+        </div>
+        <div id="result">
+          <div class="mbar" id="mbar"><span>Вы теряете в месяц</span><b id="mbar-v"></b></div>
+          <div>
+            <div class="bigrow"><div class="big" id="lost"></div><div class="yr">за год<b id="yr"></b></div></div>
+            <p class="cap"><span class="bad">теряет ваше агентство каждый месяц</span> — упущенные комиссии и рекламный бюджет, который уходит на заявки без просмотра.</p>
+            <div class="split"><div><span>Упущенные комиссии в месяц</span><b id="s-com"></b></div><div><span>Бюджет на заявки без просмотра в месяц</span><b id="s-bud"></b></div><div><span>Итого за год</span><b id="year"></b></div></div>
+            <ol class="probs" id="probs"></ol>
+          </div>
+          <div>
+            <div class="fig" id="fig" aria-label="Дом из ваших заявок: каждое окно — заявка"></div>
+            <div class="key">
+              <span><i style="background:var(--green)"></i><b id="k-deal"></b></span>
+              <span><i style="background:var(--green2)"></i><b id="k-view"></b></span>
+              <span><i style="background:var(--red)"></i><b id="k-miss"></b></span>
+              <span><i style="background:#2a3d4f;border:1px solid var(--edge)"></i><b id="k-burn"></b></span>
+            </div>
+            <p class="scale" id="scale"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band proof" id="proof">
+  <div class="wrap">
+    <h2>Большинство агентств приходят к нам с такой точкой А</h2>
+    <div class="ba">
+      <figure class="side before">
+        <h3>До работы с нами</h3>
+        <div class="pct">19%<small>заявок — квал-лиды</small></div>
+        <img src="img/review-before-ul.jpg" alt="Сообщение владельца агентства: всего 19% заявок — квал-лиды, остальное шлак" loading="lazy">
+        <p>Таблица заявок: недозвоны, неверные номера, «не квал» и отказы от общения.</p>
+        <img src="img/table-before.png" alt="Таблица заявок до работы: в основном НБТ, неверные номера и не квал" loading="lazy">
+      </figure>
+      <figure class="side after">
+        <h3>После работы по методике «КВАЛ»</h3>
+        <div class="pct">74%<small>заявок — квал и тёплые лиды</small></div>
+        <img src="img/review-after-ul.jpg" alt="Отзыв владельца агентства: 74% квал и тёплые лиды, договариваются о просмотрах" loading="lazy">
+        <p>Таблица заявок: квал-лиды, назначенные просмотры, переговоры и оформление сделки.</p>
+        <img src="img/table-after.png" alt="Таблица заявок после работы: квал, просмотр назначен, оформление сделки" loading="lazy">
+      </figure>
+    </div>
+    <div class="cab">
+      <div><h3>Рекламный кабинет после первого месяца сотрудничества</h3><p>Заявки с лид-форм от покупателей из Европы, которые интересуются инвестициями и покупкой недвижимости.</p></div>
+      <img src="img/ads-cabinet.jpg" alt="Рекламный кабинет: группы объявлений Invest interest и количество лидов" loading="lazy">
+    </div>
+    <button type="button" class="send back" id="start"><span>Посчитать, сколько <span class="ul">теряет</span> моё агентство</span><span class="arr" aria-hidden="true">→</span></button>
+  </div>
+</section>
+
+<div id="after" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2>Разница за месяц работы без системы «КВАЛ» и с системой «КВАЛ»</h2>
+    <p class="lead" style="color:var(--mute);margin:-6px 0 18px" id="h2"></p>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th class="r">Без системы «КВАЛ»</th><th class="g">С системой «КВАЛ»</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <p class="sum" id="sum"></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap offer">
+    <div>
+      <div class="giftbig" style="margin-bottom:16px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 7h20v4H2zM12 7v14M12 7c-2-4-6-4-6-1.5S9 7 12 7c3 0 6-.5 6-1.5S14 3 12 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><div><b>Ваш подарок за прохождение: бесплатный аудит</b></div></div>
+      <h2>За 20 минут в Zoom вы узнаете, где теряете квалифицированных лидов, а с ними и свои комиссии</h2>
+      <div class="pills"><span class="pill">Бесплатно</span><span class="pill">20 минут</span><span class="pill">Zoom</span></div>
+      <ul class="gets">
+        <li><span class="n">1</span><div><b>Аудит вашего рекламного кабинета</b><p>Пройдёмся по креативам, настройкам кампаний и обработке заявок. Покажу конкретные ошибки, из-за которых покупатели с бюджетом до вас не доходят.</p></div></li>
+        <li><span class="n">2</span><div><b>Понятный план, как это исправить</b><p>Что поменять в рекламе и в работе с заявками, чтобы ваши агенты ездили на просмотры, а не обзванивали случайных людей.</p></div></li>
+        <li><span class="n">3</span><div><b>Расчёт на ваших цифрах</b><p>Сколько просмотров и сделок можно получить с того же рекламного бюджета.</p></div></li>
+      </ul>
+      <p class="proof">По авторской методике «КВАЛ» мы уже приводим квалифицированных лидов агентствам недвижимости в ОАЭ и Европе.</p>
+    </div>
+    <form class="form" id="form" novalidate>
+      <h3>Записаться на бесплатный аудит</h3>
+      <label for="f-name">Ваше имя<input type="text" id="f-name" autocomplete="name" required></label>
+      <label for="f-phone">Телефон<input type="tel" id="f-phone" autocomplete="tel" inputmode="tel" required></label>
+      <div><p style="margin:0 0 8px;font-weight:500;font-size:15px">Где вам удобнее общаться?</p>
+        <div class="msg" id="msg"><button type="button" data-v="wa" aria-pressed="true">WhatsApp</button><button type="button" data-v="tg" aria-pressed="false">Telegram</button></div></div>
+      <p class="err" id="err" hidden></p>
+      <button type="submit" class="send" id="send" style="border:0;cursor:pointer;width:100%">Получить бесплатный аудит</button>
+      <p class="hint" id="hint"></p>
+    </form>
+  </div>
+</section>
+</div>
+
+<section class="band" id="thanks" hidden>
+  <div class="wrap thx">
+    <button type="button" class="bk dark" id="bk2">← Назад</button>
+    <div class="big" id="thx-h"></div>
+    <p class="cap" style="color:var(--ink);max-width:60ch" id="thx-t"></p>
+    <h2 style="margin-top:30px">Что вы получите на звонке</h2>
+    <ul class="gets">
+      <li><span class="n">1</span><div><b>Аудит рекламного кабинета</b><p>Креативы, настройки кампаний, обработка заявок. Покажу, где именно уходят ваши покупатели.</p></div></li>
+      <li><span class="n">2</span><div><b>План исправлений</b><p>Конкретные шаги, чтобы до просмотра доезжало больше лидов с бюджетом.</p></div></li>
+      <li><span class="n">3</span><div><b>Расчёт на ваших цифрах</b><p id="thx-num"></p></div></li>
+    </ul>
+    <div class="giftbig" style="margin-top:36px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 7h20v4H2zM12 7v14M12 7c-2-4-6-4-6-1.5S9 7 12 7c3 0 6-.5 6-1.5S14 3 12 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><div><b>И ещё один подарок для вас: закрытый Telegram-канал для агентств недвижимости</b></div></div>
+    <a class="tg" id="tg" href="#" target="_blank" rel="noopener">Перейти в закрытый Telegram-канал</a>
+    <ul class="tglist">
+      <li>Полезные материалы для агентств недвижимости: что сейчас работает в рекламе и не только</li>
+      <li>Интересные факты и цифры о продвижении в этой нише</li>
+      <li>Новости и нововведения Meta для рынка недвижимости ОАЭ и Европы</li>
+    </ul>
+    <p class="again" id="again"></p>
+  </div>
+</section>
+</div>
+
+<script>
+{
+  /* Контакты: впишите сюда номер WhatsApp, ник в Telegram и ссылку на канал */
+  /* Адрес скрипта Google (…/exec) и ссылка на Telegram-канал */
+  const ENDPOINT='https://script.google.com/macros/s/AKfycbwoWbstc_FAU1SUucMclmNIWiG6zCZxbdXY8fTV_UgJi4Isxxi_Cu7FzCJ3NE7eZXzS/exec';
+  const TG_CHANNEL='https://t.me/+0y8pz0ByBeZkMjMy';
+
+  const $=id=>document.getElementById(id);
+  const STEP=$('app').dataset.mode==='step';
+  const ids=['leads','vr','dr','com'];
+  const M={
+    dubai:{name:'Рынок: ОАЭ',cur:'$',kval:30,ph:'+971 50 123 4567',v:{leads:150,bud:2500,vr:12,dr:10,com:6800},
+      bud:[['До $1 000',700],['$1 000–2 000',1500],['$2 000–5 000',3500],['$5 000–10 000',7500],['Больше $10 000',12000]],
+      com:[['До $3 000',2500],['$3 000–6 000',4500],['$6 000–10 000',8000],['Больше $10 000',12000]]},
+    europe:{name:'Рынок: Европа',cur:'€',kval:30,ph:'+34 600 123 456',v:{leads:100,bud:2000,vr:8,dr:10,com:7000},
+      bud:[['До €1 000',700],['€1 000–2 000',1500],['€2 000–5 000',3500],['€5 000–10 000',7500],['Больше €10 000',12000]],
+      com:[['До €3 000',2500],['€3 000–6 000',4500],['€6 000–10 000',8000],['Больше €10 000',12000]]}
+  };
+  let mkt='dubai', via='wa', cur='$';
+  const V={leads:150,bud:2500,vr:12,dr:10,com:6800,rt:''};
+  const money=n=>cur+' '+Math.round(n).toLocaleString('ru-RU');
+  const num=n=>(Math.round(n*10)/10).toLocaleString('ru-RU');
+  const pl=(n,a,b,c)=>{n=Math.abs(Math.round(n));const m10=n%10,m100=n%100;if(m10===1&&m100!==11)return a;if(m10>=2&&m10<=4&&(m100<12||m100>14))return b;return c};
+
+  function calc(){
+    const v=STEP?V:Object.fromEntries(ids.map(k=>[k,+$(k).value]));
+    const t=Math.min(60,Math.max(M[mkt].kval,v.vr+10));
+    const views=v.leads*v.vr/100, deals=views*v.dr/100;
+    const tViews=v.leads*t/100, tDeals=tViews*v.dr/100;
+    const now=deals*v.com, target=tDeals*v.com;
+    return {v,t,views,deals,tViews,tDeals,now,target,lost:target-now};
+  }
+
+  const fig=$('fig');
+  function draw(){
+    const r=calc(), W=fig.clientWidth, H=fig.clientHeight;
+    if(!W||!H)return;
+    const per=1, n=Math.round(r.v.leads);
+    const nd=Math.round(r.deals/per), nv=Math.round(r.views/per), nm=Math.round(r.tViews/per);
+    const pad=12, ground=H-22, aW=Math.min(W*0.86,560)-pad*2, aH=ground-56-pad*2;
+    const cols=Math.max(6,Math.ceil(Math.sqrt(n*aW/aH))), rows=Math.ceil(n/cols);
+    const cell=Math.min(aW/cols,aH/rows);
+    const tw=cell*cols+pad*2, th=cell*rows+pad*2, x0=(W-tw)/2, y0=ground-th;
+    let s='';
+    let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    for(let i=0;i<9;i++){const bw=40+rnd()*70, bh=H*(0.25+rnd()*0.45), bx=rnd()*W-20;s+=`<rect x="${bx}" y="${ground-bh}" width="${bw}" height="${bh}" fill="#18293a"/>`}
+    s+=`<rect x="0" y="${ground}" width="${W}" height="${H-ground}" fill="#0b141c"/>`;
+    s+=`<rect x="${x0+tw/2-2}" y="${y0-30}" width="4" height="30" fill="#2f4a61"/><circle cx="${x0+tw/2}" cy="${y0-32}" r="4" fill="${'#e5484d'}"/>`;
+    s+=`<rect x="${x0-6}" y="${y0-8}" width="${tw+12}" height="10" rx="2" fill="#2f4a61"/>`;
+    s+=`<rect x="${x0}" y="${y0}" width="${tw}" height="${th}" fill="#1d3144"/><rect x="${x0+tw*0.62}" y="${y0}" width="${tw*0.38}" height="${th}" fill="#172839"/>`;
+    const g=cell*0.2, ws=cell-g;
+    for(let i=0;i<n;i++){
+      const row=Math.floor(i/cols), col=i%cols;
+      const x=x0+pad+col*cell+g/2, y=ground-pad-(row+1)*cell+g/2;
+      const c=i<nd?'w-deal':i<nv?'w-view':i<nm?'w-miss':'w-burn';
+      s+=`<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${ws.toFixed(1)}" height="${ws.toFixed(1)}" rx="1.5"/>`;
+    }
+    fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+    const lbl=(k,cnt,a,b,c,txt)=>{$(k).textContent=Math.round(cnt)+' '+pl(cnt,a,b,c)+' '+txt};
+    lbl('k-deal',r.deals,'сделка','сделки','сделок','');$('k-deal').textContent=num(r.deals)+' '+(Math.round(r.deals*10)%10?'сделки':pl(r.deals,'сделка','сделки','сделок'));
+    lbl('k-view',r.views-r.deals,'просмотр','просмотра','просмотров','без сделки');
+    lbl('k-miss',r.tViews-r.views,'покупатель','покупателя','покупателей','потеряно');
+    lbl('k-burn',r.v.leads-r.tViews,'заявка','заявки','заявок','сгорели');
+    $('scale').textContent='Каждое окно — одна заявка с вашей рекламы за месяц. Всего '+n+' '+pl(n,'окно','окна','окон')+'.';
+  }
+  const ro=new ResizeObserver(draw);ro.observe(fig);
+
+  function render(){
+    const r=calc(), v=r.v;
+    if(!STEP){
+      $('o-leads').textContent=v.leads;$('o-vr').textContent=v.vr+'%';$('o-dr').textContent=v.dr+'%';$('o-com').textContent=money(v.com);
+      $('s-vr').textContent='≈ '+num(v.vr/10)+' из 10 заявок';$('s-dr').textContent='≈ 1 сделка на '+num(100/v.dr)+' просмотров';
+    }
+    {const n=Math.round(v.leads);fig.style.minHeight=(n>250?540:n>120?440:360)+'px'}
+    const cpvNow=r.views?v.bud/r.views:0, cpvK=r.tViews?v.bud/r.tViews:0, roiNow=r.now/v.bud, roiK=r.target/v.bud;
+    const waste=v.bud*(1-v.vr/100);
+    const wasteK=v.bud*(1-r.t/100), monthLoss=r.lost+waste;
+    $('lost').textContent='−'+money(monthLoss);$('yr').textContent='−'+money(monthLoss*12);$('mbar-v').textContent='−'+money(monthLoss);
+    $('s-com').textContent='−'+money(r.lost);$('s-bud').textContent='−'+money(waste);$('year').textContent='−'+money(monthLoss*12);
+    const P=[];
+    P.push('На просмотр доезжает только '+v.vr+'% заявок. По системе «КВАЛ» доезжает '+r.t+'%. Остальные покупатели уходят, и с ними ваши комиссии.');
+    if(V.rt&&V.rt!=='до 5 минут')P.push(V.rt==='не знаю'?'Вы не знаете, как быстро агенты отвечают на заявку. Пока никто не перезвонил, покупатель с бюджетом пишет в соседнее агентство.':'Агенты отвечают на заявку '+V.rt+'. Пока никто не перезвонил, покупатель с бюджетом пишет в соседнее агентство.');
+    P.push('Из ≈'+money(v.bud)+' рекламного бюджета ≈'+money(waste)+' в месяц уходит на заявки, которые так и не доезжают на просмотр. Окупаемость рекламы сейчас ×'+num(roiNow)+', с системой «КВАЛ» была бы ×'+num(roiK)+'.');
+    const pl2=$('probs');pl2.textContent='';P.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent='Проблема '+(i+1);li.append(b,t);pl2.append(li)});
+    const rows=[
+      ['Просмотры в месяц',num(r.views),num(r.tViews),'+'+num(r.tViews-r.views)],
+      ['Сделки в месяц',num(r.deals),num(r.tDeals),'+'+num(r.tDeals-r.deals)],
+      ['Цена одного просмотра',money(cpvNow),money(cpvK),'−'+money(cpvNow-cpvK)],
+      ['Окупаемость рекламы','×'+num(roiNow),'×'+num(roiK),'+×'+num(roiK-roiNow)],
+      ['Бюджет на заявки без просмотра','≈'+money(waste),'≈'+money(wasteK),'−'+money(waste-wasteK)],
+      ['Комиссии в месяц',money(r.now),money(r.target),'+'+money(r.lost)],
+      ['Комиссии за год',money(r.now*12),money(r.target*12),'+'+money(r.lost*12)]
+    ];
+    $('tb').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td class="r">'+x[1]+'</td><td class="g">'+x[2]+'</td></tr>').join('');
+    $('h2').textContent='Те же заявки и тот же рекламный бюджет ≈'+money(v.bud)+'. Разница только в том, сколько покупателей доезжает на просмотр. С системой «КВАЛ» это +'+money(r.lost)+' комиссий в месяц.';
+    $('sum').textContent='Как считаем: '+v.leads+' заявок × '+v.vr+'% доезжают на просмотр = '+num(r.views)+' просмотров; × '+v.dr+'% в сделку = '+num(r.deals)+' сделок; × '+money(v.com)+' комиссии = '+money(r.now)+'. Во второй колонке всё то же самое, но на просмотр доезжает '+r.t+'% заявок.';
+    draw();updSend();
+  }
+
+  /* market */
+  function setMarket(m){
+    mkt=m;cur=M[m].cur;Object.assign(V,M[m].v);
+    if(!STEP)ids.forEach(k=>{$(k).value=M[m].v[k]});
+    $('mname').textContent=M[m].name;$('f-phone').placeholder=M[m].ph;
+  }
+  document.querySelectorAll('.mk button').forEach(b=>b.addEventListener('click',()=>{
+    setMarket(b.dataset.m);
+    if(STEP){$('intro').hidden=true;$('proof').hidden=true;$('quiz').hidden=false;ask(0)}
+    else{$('pick').hidden=true;$('calcwrap').hidden=false;$('after').hidden=false;render()}
+  }));
+  $('start').addEventListener('click',()=>{$('proof').hidden=true;$('intro').querySelector('h1').hidden=true;$('intro').querySelector('.lead').hidden=true;$('pick').hidden=false;$('giftHome').hidden=true;$('giftTop').hidden=false;$('top').classList.add('full');scr='market';$('bk').hidden=false;$('top').scrollIntoView({block:'start'})});
+  let scr='home', qi=0;
+  function goHome(){scr='home';$('bk').hidden=true;$('giftTop').hidden=true;$('giftHome').hidden=false;$('pick').hidden=true;$('intro').querySelector('h1').hidden=false;$('intro').querySelector('.lead').hidden=false;$('proof').hidden=false;$('top').classList.remove('full');$('top').scrollIntoView({block:'start'})}
+  function goMarket(){scr='market';$('giftTop').hidden=false;$('quiz').hidden=true;$('intro').hidden=false;$('pick').hidden=false;$('top').classList.add('full');$('top').scrollIntoView({block:'start'})}
+  function goBack(){
+    if(scr==='market')goHome();
+    else if(scr==='q'){if(qi>0)ask(qi-1);else goMarket()}
+    else if(scr==='result'){$('calcwrap').hidden=true;$('after').hidden=true;$('quiz').hidden=false;$('top').classList.add('full');ask(Q.length-1)}
+    else if(scr==='thanks'){scr='result';$('thanks').hidden=true;$('top').hidden=false;$('after').hidden=false;$('bk').hidden=false;window.scrollTo(0,0)}
+  }
+  $('bk').addEventListener('click',goBack);$('bk2').addEventListener('click',goBack);
+  $('change').addEventListener('click',()=>{$('calcwrap').hidden=true;$('after').hidden=true;$('pick').hidden=false});
+  ids.forEach(k=>$(k).addEventListener('input',render));
+
+  /* step quiz */
+  const Q=[
+    {k:'leads',t:'Сколько заявок с рекламы вы получаете в месяц?',s:'Примерно, по всем рекламным кампаниям.',o:()=>[['До 50',30],['50–100',75],['100–200',150],['200–400',300],['Больше 400',500]]},
+    {k:'bud',t:'Какой бюджет в месяц вы выделяете на рекламу?',s:'Сколько уходит на рекламу в Meta, Google и других площадках вместе.',o:()=>M[mkt].bud},
+    {k:'rt',t:'Как быстро ваши агенты отвечают на новую заявку?',s:'Честно: в среднем, а не в лучший день.',o:()=>[['До 5 минут','до 5 минут'],['5–30 минут','5–30 минут'],['В течение пары часов','в течение пары часов'],['На следующий день','на следующий день'],['Не знаю','не знаю']]},
+    {k:'vr',t:'Сколько из 10 заявок доезжают на просмотр?',s:'Обычно в агентствах это 1–2 из 10.',o:()=>[['Меньше 1',5],['1 из 10',10],['2 из 10',20],['3 и больше',30],['Не считаем',M[mkt].v.vr]]},
+    {k:'dr',t:'Сколько просмотров заканчиваются сделкой?',s:'Если не считаете, выберите последний вариант.',o:()=>[['1 из 20',5],['1 из 10',10],['1 из 5',20],['Не считаем',M[mkt].v.dr]]},
+    {k:'com',t:'Какая средняя комиссия агентства с одной сделки?',s:'Та сумма, которую агентство получает на руки.',o:()=>M[mkt].com}
+  ];
+  function ask(i){
+    const q=Q[i];scr='q';qi=i;$('giftTop').hidden=false;
+    $('bar').style.width=((i+1)/Q.length*100)+'%';
+    $('qn').textContent='Вопрос '+(i+1)+' из '+Q.length;
+    $('qt').textContent=q.t;$('qs').textContent=q.s;
+    $('opts').innerHTML=q.o().map((x,j)=>'<button type="button" data-j="'+j+'"></button>').join('');
+    const opts=q.o();
+    $('opts').querySelectorAll('button').forEach(b=>{const x=opts[+b.dataset.j];b.textContent=x[0];b.addEventListener('click',()=>{V[q.k]=x[1];if(i+1<Q.length)ask(i+1);else finish()})});
+    $('top').scrollIntoView({block:'start'});
+  }
+  function finish(){
+    scr='result';$('giftTop').hidden=true;
+    $('quiz').hidden=true;$('top').classList.remove('full');$('calcwrap').hidden=false;$('after').hidden=false;
+    $('chip').hidden=true;$('inputs').hidden=true;$('mbar').hidden=true;$('mbar').style.display='none';$('calcwrap').classList.add('solo');$('calc').style.display='block';
+    render();$('top').scrollIntoView({block:'start'});
+  }
+
+  /* form → messenger + thank-you */
+  document.querySelectorAll('#msg button').forEach(b=>b.addEventListener('click',()=>{via=b.dataset.v;document.querySelectorAll('#msg button').forEach(x=>x.setAttribute('aria-pressed',x===b));updSend()}));
+  ['f-name','f-phone'].forEach(k=>$(k).addEventListener('input',updSend));
+  function msgText(){
+    const r=calc(),v=r.v;
+    return 'Здравствуйте! Хочу бесплатный аудит по методике КВАЛ.\nИмя: '+$('f-name').value.trim()+'\nТелефон: '+$('f-phone').value.trim()+'\n'+M[mkt].name+'\nЗаявок в месяц: '+v.leads+', на просмотр доезжает: '+v.vr+'%, в сделку: '+v.dr+'%, комиссия: '+money(v.com)+', рекламный бюджет: '+money(v.bud)+(V.rt?'\nСкорость ответа на заявку: '+V.rt:'')+'\nПо калькулятору теряю '+money(r.lost+v.bud*(1-v.vr/100))+' в месяц.';
+  }
+  function updSend(){
+    $('hint').textContent='Я напишу вам в '+(via==='wa'?'WhatsApp':'Telegram')+', чтобы договориться об удобном времени для Zoom.';
+  }
+  let sending=false;
+  $('send').addEventListener('click',async e=>{
+    e.preventDefault();
+    if(sending)return;
+    const name=$('f-name').value.trim(), phone=$('f-phone').value.trim();
+    if(!name||phone.replace(/\D/g,'').length<7){$('err').textContent='Укажите имя и номер телефона.';$('err').hidden=false;return}
+    $('err').hidden=true;
+    const r=calc(), v=r.v, app=via==='wa'?'WhatsApp':'Telegram';
+    const lossM=r.lost+v.bud*(1-v.vr/100);
+    const data={name,phone,messenger:app,market:M[mkt].name.replace('Рынок: ',''),
+      leads:v.leads,budget:money(v.bud),response:V.rt||'—',viewRate:v.vr+'%',dealRate:v.dr+'%',commission:money(v.com),
+      lossMonth:money(lossM),lossYear:money(lossM*12)};
+    sending=true;$('send').textContent='Отправляем…';
+    if(ENDPOINT){try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})}catch(_){}}
+    sending=false;$('send').textContent='Получить бесплатный аудит';
+    $('thx-h').textContent='Спасибо за заявку, '+name+'!';
+    $('thx-t').textContent='Я напишу вам в '+app+' в ближайшее время, чтобы договориться об удобном времени для Zoom. Звонок займёт 20 минут и ни к чему вас не обязывает.';
+    $('thx-num').textContent='Сейчас ваше агентство теряет около '+money(lossM*12)+' в год. На звонке разберём, как вернуть эти деньги с того же рекламного бюджета.';
+    $('tg').href=TG_CHANNEL||'#';
+    $('again').textContent='';
+    $('top').hidden=true;$('after').hidden=true;$('proof').hidden=true;$('thanks').hidden=false;scr='thanks';
+    window.scrollTo(0,0);
+  });
+  updSend();
+
+  setMarket('dubai');
+  
+}
+</script>
+
+</body>
+</html>
